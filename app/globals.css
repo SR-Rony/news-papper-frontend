@@ -189,10 +189,17 @@ html[data-locale="bn"] body,
 /* Editorial article typography */
 .prose-article {
   font-family: var(--font-serif);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   line-height: 1.75;
   color: var(--foreground);
   max-width: 68ch;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (min-width: 640px) {
+  .prose-article {
+    font-size: 1.1875rem;
+  }
 }
 .prose-article p { margin: 1.25em 0; }
 .prose-article h2 {
@@ -219,15 +226,38 @@ html[data-locale="bn"] body,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.prose-article img {
+.prose-article img,
+.prose-article video,
+.prose-article iframe {
+  display: block;
+  max-width: 100%;
+  height: auto;
   border-radius: var(--radius-md);
   margin: 1.75em 0;
+}
+.prose-article iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.prose-article pre,
+.prose-article table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .prose-article figcaption {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   color: var(--foreground-muted);
   margin-top: 0.5em;
+}
+
+html {
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
 }
 
 /* Visible focus states everywhere */

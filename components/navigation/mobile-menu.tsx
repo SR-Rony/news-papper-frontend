@@ -36,6 +36,15 @@ export function MobileMenu() {
             </Dialog.Close>
           </div>
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-2 py-3">
+            <div className="mb-3 px-3">
+              <Link
+                href="/search"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-sm border border-border bg-muted/40 px-3 py-2.5 text-sm text-foreground-muted hover:bg-muted hover:text-foreground"
+              >
+                {t.nav.search}…
+              </Link>
+            </div>
             <ul>
               {siteConfig.nav.primary.map((link) => {
                 const slug = link.href.replace("/category/", "");

@@ -14,12 +14,12 @@ function SearchResultsSkeleton() {
   return (
     <div className="space-y-6">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="grid grid-cols-[220px_1fr] gap-6">
+        <div key={i} className="grid grid-cols-[96px_1fr] gap-3 sm:grid-cols-[220px_1fr] sm:gap-6">
           <Skeleton className="aspect-[4/3] w-full" />
           <div className="space-y-2 py-2">
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-5 w-full sm:h-6" />
+            <Skeleton className="hidden h-4 w-3/4 sm:block" />
           </div>
         </div>
       ))}

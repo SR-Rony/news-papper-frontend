@@ -24,7 +24,7 @@ export function Footer() {
         { label: t.footer.about, href: "/about" },
         { label: t.footer.careers, href: "/careers" },
         { label: t.footer.contact, href: "/contact" },
-        { label: t.footer.advertise, href: "/dashboard/advertisements" },
+        { label: t.footer.advertise, href: "/advertise" },
       ],
     },
     {
@@ -48,17 +48,20 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-2 gap-6 sm:gap-8 md:grid-cols-4">
           {columns.map((col) => (
-            <div key={col.title}>
+            <div key={col.title} className="min-w-0">
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-foreground-muted">
                 {col.title}
               </h3>
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-foreground-muted hover:text-signal">
+                    <Link
+                      href={link.href}
+                      className="break-words text-sm text-foreground-muted hover:text-signal"
+                    >
                       {link.label}
                     </Link>
                   </li>

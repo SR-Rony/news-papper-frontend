@@ -40,11 +40,19 @@ export function BreakingNewsBar({ items }: { items: ArticleListItem[] }) {
   const speed = 70;
 
   React.useEffect(() => {
+    if (items.length === 0) return;
     if (!trackRef.current || !measureRef.current || !containerRef.current) return;
+
+    const track = trackRef.current;
     const singleWidth = measureRef.current.offsetWidth;
     posRef.current = 0;
+    lastTimeRef.current = 0;
+    let cancelled = false;
 
     const animate = (time: number) => {
+      if (cancelled) return;
+      if (!track.isConnected) return;
+
       if (!lastTimeRef.current) lastTimeRef.current = time;
       const delta = (time - lastTimeRef.current) / 1000;
       lastTimeRef.current = time;
@@ -54,35 +62,39 @@ export function BreakingNewsBar({ items }: { items: ArticleListItem[] }) {
         if (posRef.current <= -singleWidth) {
           posRef.current += singleWidth;
         }
-        trackRef.current!.style.transform = `translateX(${posRef.current}px)`;
+        track.style.transform = `translateX(${posRef.current}px)`;
       }
 
       rafRef.current = requestAnimationFrame(animate);
     };
 
     rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafRef.current);
+      lastTimeRef.current = 0;
+    };
   }, [items]);
 
   if (items.length === 0) return null;
 
   return (
     <div
-      className="border-y border-border-strong bg-signal text-white"
+      className="overflow-x-hidden border-y border-border-strong bg-signal text-white"
       role="region"
       aria-label={t.common.breakingNews}
     >
-      <div className="flex items-stretch">
-        <div className="z-10 flex shrink-0 items-center gap-1.5 bg-black/15 px-3 py-2 sm:px-4">
+      <div className="flex min-w-0 items-stretch">
+        <div className="z-10 flex shrink-0 items-center gap-1.5 bg-black/15 px-2.5 py-2 sm:px-4">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-pulse-dot rounded-full bg-white" />
           </span>
-          <span className="text-xs font-extrabold tracking-wider">{t.common.breaking}</span>
+          <span className="text-[10px] font-extrabold tracking-wider sm:text-xs">{t.common.breaking}</span>
         </div>
 
         <div
           ref={containerRef}
-          className="relative flex-1 overflow-hidden"
+          className="relative min-w-0 flex-1 overflow-hidden"
           onMouseEnter={() => {
             pausedRef.current = true;
           }}

@@ -53,19 +53,19 @@ export function CommentItem({ comment, depth = 0 }: { comment: Comment; depth?: 
   if (deleted) return null;
 
   return (
-    <div className={cn(depth > 0 && "ml-8 border-l border-border pl-4 sm:ml-12")}>
+    <div className={cn(depth > 0 && "ml-4 border-l border-border pl-3 sm:ml-8 sm:pl-4")}>
       <div className="flex gap-3 py-4">
-        <Avatar className="h-9 w-9 shrink-0">
+        <Avatar className="h-8 w-8 shrink-0 sm:h-9 sm:w-9">
           <AvatarImage src={comment.author.avatarUrl} alt={comment.author.name} />
           <AvatarFallback>{comment.author.name.slice(0, 2)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-sm font-semibold">{comment.author.name}</span>
             <span className="text-xs text-foreground-muted">{formatRelativeTime(comment.createdAt)}</span>
           </div>
           <p className="mt-1 text-sm text-foreground">{comment.content}</p>
-          <div className="mt-2 flex items-center gap-4 text-xs text-foreground-muted">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-foreground-muted">
             <button
               type="button"
               onClick={handleLike}
