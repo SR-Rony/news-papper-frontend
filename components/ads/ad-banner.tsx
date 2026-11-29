@@ -72,7 +72,7 @@ export function AdBanner({
               ad.position === "ARTICLE_BOTTOM" ||
               ad.position === "FOOTER" ||
               ad.position === "TOP_BANNER") &&
-              "flex-row items-center justify-between gap-4",
+              "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
           )}
         >
           <div className="min-w-0 max-w-xl">
@@ -92,7 +92,7 @@ export function AdBanner({
           </div>
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-sm bg-white px-3 py-1.5 text-xs font-bold",
+              "inline-flex w-fit shrink-0 items-center rounded-sm bg-white px-3 py-1.5 text-xs font-bold",
               "text-ink transition-transform group-hover:translate-x-0.5",
             )}
             style={{ color: copy.accent }}

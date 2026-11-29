@@ -20,12 +20,15 @@ export function HeaderAccount() {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <Button variant="ghost" size="sm" asChild className="px-2.5 sm:px-3">
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Button variant="ghost" size="sm" asChild className="hidden px-3 sm:inline-flex">
           <Link href="/auth/login">{t.nav.signIn}</Link>
         </Button>
-        <Button size="sm" asChild className="px-2.5 sm:px-3">
+        <Button size="sm" asChild className="hidden px-3 sm:inline-flex">
           <Link href="/auth/register">{t.nav.register}</Link>
+        </Button>
+        <Button size="sm" asChild className="px-2.5 sm:hidden">
+          <Link href="/auth/login">{t.nav.signIn}</Link>
         </Button>
       </div>
     );

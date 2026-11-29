@@ -2,10 +2,14 @@
 
 import * as React from "react";
 import { ThumbsUp, Heart, Lightbulb, Bookmark, BookmarkCheck } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { cn, formatCompactNumber } from "@/lib/utils";
 import { apiClient } from "@/lib/api-client";
+import { QUERY_KEYS } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
+import { useBookmarkStatus } from "@/hooks/use-bookmarks";
+import { useLocale } from "@/providers/locale-provider";
 import type { ReactionType } from "@/types/reaction";
 
 const reactionIcons: Record<Extract<ReactionType, "LIKE" | "LOVE" | "INSIGHTFUL">, typeof ThumbsUp> = {
@@ -16,9 +20,16 @@ const reactionIcons: Record<Extract<ReactionType, "LIKE" | "LOVE" | "INSIGHTFUL"
 
 export function ReactionBar({ articleId, initialCounts }: { articleId: string; initialCounts: Record<string, number> }) {
   const { user } = useAuth();
+  const { t } = useLocale();
+  const queryClient = useQueryClient();
+  const { data: saved, isLoading: statusLoading } = useBookmarkStatus(articleId);
   const [active, setActive] = React.useState<ReactionType | null>(null);
   const [counts, setCounts] = React.useState(initialCounts);
   const [bookmarked, setBookmarked] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof saved === "boolean") setBookmarked(saved);
+  }, [saved]);
 
   React.useEffect(() => {
     if (!user) return;
@@ -53,12 +64,15 @@ export function ReactionBar({ articleId, initialCounts }: { articleId: string; i
   };
 
   const toggleBookmark = async () => {
-    setBookmarked((v) => !v);
+    if (!user) return;
+    const previous = bookmarked;
+    setBookmarked(!previous);
     try {
-      if (bookmarked) await apiClient.delete(`/bookmarks/${articleId}`);
+      if (previous) await apiClient.delete(`/bookmarks/${articleId}`);
       else await apiClient.post(`/bookmarks/${articleId}`);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.bookmarks] });
     } catch {
-      setBookmarked((v) => !v);
+      setBookmarked(previous);
     }
   };
 
@@ -85,12 +99,12 @@ export function ReactionBar({ articleId, initialCounts }: { articleId: string; i
         variant={bookmarked ? "secondary" : "outline"}
         size="sm"
         onClick={toggleBookmark}
-        disabled={!user}
+        disabled={!user || statusLoading}
         aria-pressed={bookmarked}
-        className="ml-auto"
+        className="w-full sm:ml-auto sm:w-auto"
       >
         {bookmarked ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-        {bookmarked ? "Saved" : "Save"}
+        {bookmarked ? t.pages.bookmarks.saved : t.pages.bookmarks.save}
       </Button>
     </div>
   );

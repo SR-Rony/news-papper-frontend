@@ -21,18 +21,19 @@ export function SiteHeader({ breaking }: { breaking: ArticleListItem[] }) {
       <HeaderUtilityBar />
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
           <MobileMenu />
 
-          <Link href="/" className="min-w-0 shrink-0 lg:mx-0">
-            <span className="font-display text-[1.55rem] font-semibold tracking-tight text-foreground sm:text-[1.9rem]">
-              {siteConfig.name}
+          <Link href="/" className="min-w-0 flex-1 lg:flex-none">
+            <span className="block truncate font-display text-[1.25rem] font-semibold tracking-tight text-foreground sm:text-[1.55rem] lg:text-[1.9rem]">
+              <span className="sm:hidden">{siteConfig.shortName}</span>
+              <span className="hidden sm:inline">{siteConfig.name}</span>
             </span>
           </Link>
 
           <HeaderSearch />
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
             <span className="hidden sm:inline-flex">
               <ThemeToggle />
             </span>

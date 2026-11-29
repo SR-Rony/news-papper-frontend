@@ -7,7 +7,16 @@ import type { Author } from "@/types/author";
 import type { VideoNews } from "@/types/video";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes: MetadataRoute.Sitemap = ["", "/search", "/trending", "/videos"].map((path) => ({
+  const staticRoutes: MetadataRoute.Sitemap = [
+    "",
+    "/search",
+    "/trending",
+    "/videos",
+    "/about",
+    "/careers",
+    "/contact",
+    "/advertise",
+  ].map((path) => ({
     url: `${siteConfig.url}${path}`,
     lastModified: new Date(),
   }));

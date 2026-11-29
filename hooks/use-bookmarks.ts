@@ -1,40 +1,63 @@
 "use client";
 
-import * as React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api-client";
+import { QUERY_KEYS } from "@/lib/constants";
+import { useAuth } from "@/hooks/use-auth";
+import type { Bookmark } from "@/types/bookmark";
 
-const STORAGE_KEY = "bookmarked-article-ids";
+export function useBookmarks() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-function readStoredIds(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
+  const query = useQuery({
+    queryKey: [QUERY_KEYS.bookmarks, user?.id],
+    queryFn: () => apiClient.get<Bookmark[]>("/bookmarks"),
+    enabled: !!user,
+  });
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.bookmarks] });
+
+  const isBookmarked = (articleId: string) =>
+    (query.data ?? []).some((b) => b.articleId === articleId);
+
+  const add = async (articleId: string) => {
+    await apiClient.post(`/bookmarks/${articleId}`);
+    await invalidate();
+  };
+
+  const remove = async (articleId: string) => {
+    await apiClient.delete(`/bookmarks/${articleId}`);
+    await invalidate();
+  };
+
+  const toggle = async (articleId: string) => {
+    if (isBookmarked(articleId)) await remove(articleId);
+    else await add(articleId);
+  };
+
+  return {
+    bookmarks: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+    isBookmarked,
+    add,
+    remove,
+    toggle,
+    invalidate,
+  };
 }
 
-/**
- * Local-only bookmark state until the NestJS bookmarks endpoint is wired up.
- * Keeps the same shape (`toggle`, `isBookmarked`) the API-backed version will have.
- */
-export function useBookmarks() {
-  const [ids, setIds] = React.useState<string[]>([]);
+export function useBookmarkStatus(articleId: string) {
+  const { user } = useAuth();
 
-  React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of persisted bookmarks on mount
-    setIds(readStoredIds());
-  }, []);
-
-  const persist = (next: string[]) => {
-    setIds(next);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  };
-
-  const toggle = (articleId: string) => {
-    persist(ids.includes(articleId) ? ids.filter((id) => id !== articleId) : [...ids, articleId]);
-  };
-
-  const isBookmarked = (articleId: string) => ids.includes(articleId);
-
-  return { bookmarkedIds: ids, toggle, isBookmarked };
+  return useQuery({
+    queryKey: [QUERY_KEYS.bookmarks, "status", articleId, user?.id],
+    queryFn: () =>
+      apiClient.get<{ bookmarked: boolean }>(`/bookmarks/${articleId}/status`),
+    enabled: !!user && !!articleId,
+    select: (data) => data.bookmarked,
+  });
 }
